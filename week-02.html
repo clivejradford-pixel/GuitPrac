@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="A personal, editable guitar practice journal with daily checklists and tempo tracking.">
+  <title>Week 02 | Guitar Practice Journal</title>
+  <style>
+    :root { --bg:#f6f7f4; --panel:#ffffff; --text:#202a29; --soft:#66736f; --accent:#1d675a; --accent-light:#e9f4ee; --border:#dbe2dd; --gold:#b4783b; --shadow:0 9px 25px rgba(18,47,36,.055); }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height:1.5; }
+    button, input, textarea { font:inherit; }
+    button { cursor:pointer; }
+    a { color:var(--accent); }
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible { outline:3px solid #7cb5a1; outline-offset:2px; }
+    .wrap { max-width:1050px; margin:0 auto; padding:26px 20px 60px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin:0 0 24px; }
+    .brand { display:flex; align-items:center; gap:11px; color:#3c514a; letter-spacing:.13em; font-size:12px; font-weight:800; text-transform:uppercase; }
+    .brandmark { width:33px; height:33px; display:grid; place-items:center; border:1.5px solid var(--accent); border-radius:9px; color:var(--accent); font-size:20px; letter-spacing:0; }
+    .weeknav { display:flex; gap:8px; align-items:center; }
+    .weeknav a { display:inline-block; text-decoration:none; font-size:13px; font-weight:700; color:#41564e; padding:7px 13px; border:1px solid var(--border); border-radius:30px; background:#fff; }
+    .weeknav a[aria-current="page"] { color:#fff; background:var(--accent); border-color:var(--accent); }
+    .hero { display:flex; justify-content:space-between; align-items:end; gap:20px; margin-bottom:21px; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; font-weight:800; font-size:12px; letter-spacing:.14em; margin:0 0 7px; }
+    h1 { font-size:clamp(30px,4.2vw,48px); letter-spacing:-.045em; line-height:1.06; margin:0 0 8px; font-weight:770; }
+    .sub { color:var(--soft); font-size:14px; margin:0; max-width:650px; }
+    .hero-side { min-width:130px; text-align:right; }
+    .hero-side strong { font-size:40px; line-height:1; letter-spacing:-.04em; display:block; }
+    .hero-side span { color:var(--soft); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); }
+    .settings { padding:21px 23px; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.5fr) minmax(110px,.7fr); gap:14px; margin-bottom:18px; }
+    label.field-label { display:block; text-transform:uppercase; font-size:11px; font-weight:800; color:#597168; letter-spacing:.075em; margin:0 0 7px; }
+    .field { width:100%; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fbfcfa; color:var(--text); min-width:0; }
+    .weekdays { padding:20px 23px 22px; margin-bottom:18px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:0 0 15px; }
+    h2 { font-size:19px; font-weight:750; letter-spacing:-.025em; margin:0; }
+    .small { font-size:12px; color:var(--soft); }
+    .days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+    .day { border:1px solid var(--border); border-radius:11px; background:#fff; padding:12px 6px; min-height:82px; text-align:center; color:var(--text); transition:background .12s; }
+    .day:hover { background:#f6faf7; }
+    .day[aria-selected="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .day .dtitle { display:block; font-size:12px; font-weight:800; }
+    .day .dtempo { display:block; font-size:12px; margin-top:6px; opacity:.83; }
+    .day .dot { width:5px; height:5px; display:block; border-radius:50%; background:var(--accent); margin:7px auto 0; opacity:0; }
+    .day.is-complete .dot { opacity:1; }
+    .day[aria-selected="true"] .dot { background:#fff; }
+    .session { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; padding:19px 23px; margin-bottom:18px; }
+    .session-left { display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
+    .session-title { font-weight:800; font-size:19px; }
+    .session-field { display:flex; align-items:center; gap:8px; }
+    .session-field label { color:var(--soft); font-size:12px; font-weight:700; }
+    .session-field input { border:1px solid var(--border); border-radius:7px; padding:8px 9px; width:94px; background:#fbfcfa; }
+    .session-field input[type=date] { width:156px; }
+    .session-right { min-width:200px; flex:1; max-width:310px; }
+    .progress-text { text-align:right; font-size:12px; font-weight:700; color:var(--soft); margin:0 0 6px; }
+    .progress-track { height:7px; border-radius:10px; overflow:hidden; background:#e7eeea; }
+    .progress-fill { height:100%; width:0%; transition:width .15s; background:var(--accent); }
+    .work { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:18px; }
+    .work-main { min-width:0; }
+    .task-panel { padding:22px 23px 12px; margin-bottom:18px; }
+    .task-panel .hint { color:var(--soft); font-size:12px; margin:3px 0 12px; }
+    .task { display:grid; grid-template-columns:24px 53px minmax(0,1fr); align-items:start; gap:12px; padding:14px 0; border-top:1px solid #edf0ed; }
+    .task:first-child { border-top:0; }
+    .task input[type=checkbox] { appearance:none; width:22px; height:22px; border:1.8px solid #9caea5; border-radius:6px; margin:3px 0 0; background:#fff; cursor:pointer; position:relative; }
+    .task input[type=checkbox]:checked { background:var(--accent); border-color:var(--accent); }
+    .task input[type=checkbox]:checked::after { content:""; position:absolute; left:6px; top:2px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+    .duration { display:inline-block; margin-top:4px; font-weight:750; font-size:12px; border-radius:7px; color:#6f756e; text-align:center; background:#f0f3ef; padding:4px 2px; white-space:nowrap; }
+    .duration.break { background:#fbf1e7; color:#94613c; }
+    .task-title { font-size:14px; font-weight:750; line-height:1.3; padding:2px 4px; margin:-2px -4px 3px; border-radius:4px; }
+    .task-desc { font-size:13px; color:var(--soft); padding:2px 4px; margin:-2px -4px; border-radius:4px; min-height:21px; }
+    .task.done .task-title { color:#6a8073; text-decoration:line-through; text-decoration-color:#a5c0af; }
+    [contenteditable=true] { cursor:text; }
+    [contenteditable=true]:focus { background:#edf7f1; outline:2px solid #8eb9a6; }
+    .side { padding:22px 21px; align-self:start; }
+    .side p { font-size:13px; color:var(--soft); margin:3px 0 18px; }
+    textarea { width:100%; resize:vertical; min-height:150px; padding:12px; border:1px solid var(--border); border-radius:8px; color:var(--text); background:#fbfcfa; font-size:13px; line-height:1.5; }
+    .side .divider { border-top:1px solid var(--border); margin:22px 0; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .btn { padding:10px 12px; border:1px solid #c6d8ce; background:#fff; color:var(--accent); font-size:12px; font-weight:750; border-radius:8px; }
+    .btn.primary { color:#fff; background:var(--accent); border-color:var(--accent); }
+    .btn.danger { color:#91534a; border-color:#edd9d4; }
+    .btn:hover { filter:brightness(.97); }
+    .muted-list { padding:0 0 0 18px; margin:10px 0; font-size:12px; color:var(--soft); }
+    .muted-list li { margin:5px 0; }
+    .foot { margin-top:16px; font-size:12px; color:var(--soft); }
+    .notice { font-size:12px; color:#855d35; margin:9px 0 0; min-height:18px; }
+    .file-input { display:none; }
+    @media(max-width:850px) { .work{grid-template-columns:1fr;} .side{order:2;} }
+    @media(max-width:650px) { .wrap{padding:18px 10px 40px;} .hero{display:block;} .hero-side{text-align:left;margin-top:14px;} .hero-side strong{display:inline;font-size:25px;} .hero-side span{margin-left:7px;} .settings{grid-template-columns:1fr 1fr;padding:17px;} .settings>div:first-child{grid-column:1/-1;} .weekdays,.task-panel,.session,.side{padding:17px;} .days{gap:4px;} .day{min-height:70px;padding:9px 2px;} .day .dtempo{font-size:10px;} .task{grid-template-columns:24px 47px minmax(0,1fr);gap:9px;} .weeknav{width:100%;} }
+    @media print { body{background:white;color:#111;} .wrap{max-width:none;padding:0;} .topbar,.actions,.foot,.notice,.hint,.weeknav{display:none!important;} .hero{margin-bottom:9px;} .hero-side strong{font-size:22px;} .panel{box-shadow:none;break-inside:avoid;border-radius:7px;} .settings,.weekdays,.session,.task-panel,.side{padding:12px;margin-bottom:8px;} .work{display:block;} .side{margin-top:8px;} .task{padding:7px 0;break-inside:avoid;} .task-desc{font-size:11px;} .days .day{min-height:55px;} textarea{min-height:70px;} h1{font-size:26px;} h2{font-size:15px;} .sub{font-size:11px;} @page{size:A4;margin:12mm;} }
+  </style>
+</head>
+<body data-week="2">
+  <div class="wrap">
+    <nav class="topbar" aria-label="Practice journal navigation">
+      <div class="brand"><span class="brandmark" aria-hidden="true">♩</span><span>Personal practice journal</span></div>
+      <div class="weeknav"><a href="index.html" >Week 1</a><a href="week-02.html" aria-current="page">Week 2</a></div>
+    </nav>
+
+    <header class="hero">
+      <div><p class="eyebrow">Guitar · independent practice</p><h1>Week 02</h1><p class="sub">A flexible daily checklist for focused playing, mental rehearsal and steady time.</p></div>
+      <div class="hero-side"><strong>50</strong><span>minutes / session</span></div>
+    </header>
+
+    <section class="panel settings" aria-label="Weekly plan">
+      <div><label class="field-label" for="focus">Tune or harmonic focus</label><input class="field" id="focus" placeholder="e.g. 12-bar blues in F" autocomplete="off"></div>
+      <div><label class="field-label" for="aim">This week's intention</label><input class="field" id="aim" placeholder="e.g. Hear the changes without accompaniment" autocomplete="off"></div>
+      <div><label class="field-label" for="goal">Target tempo · BPM</label><input class="field" id="goal" type="number" min="20" max="300" inputmode="numeric" placeholder="—"></div>
+    </section>
+
+    <section class="panel weekdays" aria-labelledby="week-log-title">
+      <div class="section-head"><h2 id="week-log-title">Seven-day practice log</h2><span class="small">Choose a day to complete its own checklist</span></div>
+      <div class="days" id="dayTabs" role="tablist" aria-label="Practice day"></div>
+    </section>
+
+    <section class="panel session" aria-label="Selected practice day">
+      <div class="session-left"><span class="session-title" id="selectedDay">Day 1</span><span class="session-field"><label for="practiceDate">Date</label><input id="practiceDate" type="date"></span><span class="session-field"><label for="practiceTempo">Tempo</label><input id="practiceTempo" type="number" min="20" max="300" inputmode="numeric" placeholder="BPM"></span></div>
+      <div class="session-right"><div class="progress-text" id="progressText">0 of 12 complete</div><div class="progress-track" role="progressbar" aria-label="Daily checklist completion" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+    </section>
+
+    <div class="work">
+      <div class="work-main">
+        <section class="panel task-panel" aria-labelledby="ready-title"><h2 id="ready-title">Before playing</h2><p class="hint">Untimed preparation · Tick each item when ready</p><div id="prepareTasks"></div></section>
+        <section class="panel task-panel" aria-labelledby="session-title"><div class="section-head"><h2 id="session-title">Practice blocks</h2><span class="small">Metronome only · 50 minutes</span></div><p class="hint">The prompts are editable: click any heading or description to customise your practice.</p><div id="sessionTasks"></div></section>
+      </div>
+      <aside class="panel side" aria-label="Session notes and actions">
+        <h2>Session notes</h2><p>A brief observation is often more useful than a lengthy practice diary.</p>
+        <label class="field-label" for="notes">What worked? What needs attention?</label>
+        <textarea id="notes" placeholder="Ideas, discoveries, awkward changes, phrasing choices..."></textarea>
+        <div class="divider"></div>
+        <h2>Your records</h2><p>Checkmarks, tempos and notes are saved in this browser. Use Export to keep a portable backup.</p>
+        <div class="actions"><button class="btn primary" type="button" id="export">Export log</button><button class="btn" type="button" id="importBtn">Import log</button><button class="btn" type="button" id="print">Print</button><button class="btn danger" type="button" id="clear">Reset this day</button></div>
+        <input id="importFile" class="file-input" type="file" accept=".json,application/json" aria-label="Choose a practice log JSON file">
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <div class="divider"></div>
+        <h2>Practice reminders</h2>
+        <ul class="muted-list"><li>Keep the pulse consistent before increasing speed.</li><li>Hear the harmonic movement internally; avoid relying on a backing track.</li><li>Notice how register changes affect the phrasing.</li></ul>
+      </aside>
+    </div>
+    <p class="foot">Personal practice tool · No account, server-side tracking or external scripts. Settings remain in this browser unless you export them.</p>
+  </div>
+<script>
+(() => {
+  'use strict';
+  const week = Number(document.body.dataset.week);
+  const key = `personal-guitar-practice-week-${week}-v1`;
+  const basicTasks = [
+    {id:'ready-space', kind:'prep', minutes:0, title:'Set up', desc:'Have the guitar, metronome and any personal notes ready; set aside distractions.'},
+    {id:'ready-tune', kind:'prep', minutes:0, title:'Tune and check', desc:'Check tuning, comfort and the sound level before starting.'},
+    {id:'ready-warmup', kind:'prep', minutes:0, title:'Warm up gently', desc:'Use relaxed movements and clear attacks across a few areas of the neck.'},
+    {id:'block-pace', kind:'work', minutes:2, title:'Find a comfortable pulse', desc:'Choose a tempo that leaves time to hear the harmony and respond without rushing.'},
+    {id:'block-low', kind:'work', minutes:10, title:'Map the harmony', desc:'Explore lower-string groups (6–5–4, then 5–4–3). Follow chord tones and connected movement through the form.'},
+    {id:'block-recall', kind:'work', minutes:2, title:'Pause and recall', desc:'Put the guitar aside and mentally follow the chord sequence, noting any hazy transitions.'},
+    {id:'block-lines', kind:'work', minutes:10, title:'Shape melodic phrases', desc:'Move into the higher register. Use short motifs, clear articulation and moments of space.'},
+    {id:'block-stretch', kind:'work', minutes:2, title:'Short reset', desc:'Stretch lightly, release tension and listen for the start of the next phrase.'},
+    {id:'block-colour', kind:'work', minutes:10, title:'Explore colour and variation', desc:'Try different note choices, rhythmic placements and small melodic developments while retaining a sense of the changes.'},
+    {id:'block-imagine', kind:'work', minutes:2, title:'Silent listening', desc:'Hear the bass motion and harmonic rhythm in your head while your hands rest.'},
+    {id:'block-flow', kind:'work', minutes:10, title:'Play through continuously', desc:'Stay with the pulse and the form. Aim for musical continuity rather than a perfect run.'},
+    {id:'block-review', kind:'work', minutes:2, title:'Review the session', desc:'Identify one useful discovery and one specific idea to carry into tomorrow.'}
+  ];
+  const freshDay = () => ({date:'',tempo:'',done:{},notes:''});
+  const newState = () => ({version:1,week,day:0,focus:'',aim:'',goal:'',days:Array.from({length:7},freshDay),edits:{}});
+  let state = newState();
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) || 'null');
+    if (stored && stored.week === week && Array.isArray(stored.days) && stored.days.length===7) {
+      state = {...newState(),...stored,days:stored.days.map(d=>({...freshDay(),...d,done:d?.done||{}})),edits:stored.edits||{}};
+      state.day = Math.max(0,Math.min(6,Number(state.day)||0));
+    }
+  } catch (_) { /* Private browsing can restrict saved state. */ }
+  const $=id=>document.getElementById(id);
+  const msg = text => { $('notice').textContent = text; };
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); msg(''); } catch(_) { msg('Browser storage is unavailable. Export the log to keep your changes.'); } };
+  const getDay = () => state.days[state.day];
+  const isComplete = i => basicTasks.every(t=>!!state.days[i].done[t.id]);
+  function taskEl(task) {
+    const row = document.createElement('div'); row.className = 'task'; row.dataset.task=task.id;
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.id=`check-${task.id}`; cb.setAttribute('aria-label',`Complete: ${task.title}`);
+    cb.addEventListener('change',()=>{getDay().done[task.id]=cb.checked;save();refreshCheckmarks();});
+    const dur=document.createElement('span'); dur.className='duration'+([ 'block-recall','block-stretch','block-imagine','block-review'].includes(task.id)?' break':''); dur.textContent=task.minutes?`${task.minutes} min`:'Ready';
+    const wrap=document.createElement('div');
+    const title=document.createElement('div'); title.className='task-title'; title.contentEditable='true'; title.spellcheck=true; title.setAttribute('role','textbox'); title.setAttribute('aria-label',`Edit heading: ${task.title}`);
+    const desc=document.createElement('div'); desc.className='task-desc'; desc.contentEditable='true'; desc.spellcheck=true; desc.setAttribute('role','textbox'); desc.setAttribute('aria-label',`Edit description: ${task.title}`);
+    title.textContent=state.edits[task.id]?.title ?? task.title;
+    desc.textContent=state.edits[task.id]?.desc ?? task.desc;
+    function edit() { state.edits[task.id]={title:title.textContent.trim(),desc:desc.textContent.trim()}; save(); }
+    title.addEventListener('input',edit); desc.addEventListener('input',edit);
+    wrap.append(title,desc); row.append(cb,dur,wrap); return row;
+  }
+  basicTasks.forEach(t=>$((t.kind==='prep')?'prepareTasks':'sessionTasks').append(taskEl(t)));
+  const tabs=[];
+  for(let i=0;i<7;i++){
+    const b=document.createElement('button'); b.type='button'; b.className='day'; b.setAttribute('role','tab'); b.addEventListener('click',()=>{state.day=i;save();renderDay();});
+    const name=document.createElement('span');name.className='dtitle';name.textContent=`Day ${i+1}`;
+    const tempo=document.createElement('span');tempo.className='dtempo';
+    const dot=document.createElement('span');dot.className='dot';dot.setAttribute('aria-hidden','true');
+    b.append(name,tempo,dot);$('dayTabs').append(b);tabs.push({b,tempo});
+  }
+  function refreshTabs(){
+    tabs.forEach(({b,tempo},i)=>{
+      b.setAttribute('aria-selected',String(i===state.day));b.setAttribute('aria-label',`Day ${i+1}${state.days[i].tempo?' — '+state.days[i].tempo+' beats per minute':''}`);
+      b.classList.toggle('is-complete',isComplete(i));tempo.textContent=state.days[i].tempo?`${state.days[i].tempo} bpm`:'No tempo';
+    });
+  }
+  function refreshCheckmarks(){
+    let done=0;
+    document.querySelectorAll('.task').forEach(row=>{
+      const yes=!!getDay().done[row.dataset.task];
+      row.querySelector('input[type=checkbox]').checked=yes;
+      row.classList.toggle('done',yes); if(yes)done++;
+    });
+    $('progressText').textContent=`${done} of ${basicTasks.length} complete`;
+    $('progressFill').style.width=`${done/basicTasks.length*100}%`;
+    $('progress').setAttribute('aria-valuenow',String(done));
+    refreshTabs();
+  }
+  function renderDay(){
+    $('selectedDay').textContent=`Day ${state.day+1}`;
+    $('practiceDate').value=getDay().date||'';
+    $('practiceTempo').value=getDay().tempo||'';
+    $('notes').value=getDay().notes||'';
+    refreshCheckmarks();
+  }
+  function wireField(id,prop,scope='top') {
+    $(id).addEventListener('input', e=>{
+      if (scope==='day') getDay()[prop]=e.target.value;
+      else state[prop]=e.target.value;
+      save();if(scope==='day')refreshTabs();
+    });
+  }
+  $('focus').value=state.focus;$('aim').value=state.aim;$('goal').value=state.goal;
+  wireField('focus','focus');wireField('aim','aim');wireField('goal','goal');
+  wireField('practiceDate','date','day');wireField('practiceTempo','tempo','day');wireField('notes','notes','day');
+  $('print').addEventListener('click',()=>window.print());
+  $('clear').addEventListener('click',()=>{
+    if (!confirm(`Clear the date, tempo, notes and checks for Week ${week}, Day ${state.day+1}?`))return;
+    state.days[state.day]=freshDay();save();renderDay();
+  });
+  $('export').addEventListener('click',()=>{
+    const data=JSON.stringify(state,null,2);
+    const href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+    const a=document.createElement('a');a.href=href;a.download=`guitar-practice-week-${String(week).padStart(2,'0')}-log.json`;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(href),1000);
+    msg('Practice log exported. Keep the JSON file as your backup.');
+  });
+  $('importBtn').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try {
+      const obj=JSON.parse(await file.text());
+      if(obj.week!==week||!Array.isArray(obj.days)||obj.days.length!==7) throw Error(`Choose a valid Week ${week} practice log.`);
+      if(!confirm('Replace this week’s saved records with the imported log?'))return;
+      state={...newState(),...obj,days:obj.days.map(d=>({...freshDay(),...d,done:d?.done||{}})),edits:obj.edits||{}};
+      state.day=Math.max(0,Math.min(6,Number(state.day)||0));
+      $('focus').value=state.focus||'';$('aim').value=state.aim||'';$('goal').value=state.goal||'';
+      basicTasks.forEach(t=>{const row=document.querySelector(`[data-task="${t.id}"]`);row.querySelector('.task-title').textContent=state.edits[t.id]?.title??t.title;row.querySelector('.task-desc').textContent=state.edits[t.id]?.desc??t.desc;});
+      save();renderDay();msg('Practice log imported.');
+    } catch(err) {msg(`Could not import: ${err.message}`);}
+    finally {event.target.value='';}
+  });
+  renderDay();
+})();
+</script>
+</body>
+</html>
